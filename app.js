@@ -115,7 +115,7 @@ const prog = p => { const l = inProj(p), d = l.filter(isDone).length; return {n:
 
 /* ---------- estado de la vista ---------- */
 const VIEWS = {inicio:['Inicio','casa'],tareas:['Tareas','lista'],tablero:['Tablero','tablero'],proyectos:['Proyectos','carpeta'],ideas:['Ideas','foco']};
-let PK = 2, V = 'inicio', PID = null, nth = 0, more = 15;
+let PK = 2, V = 'inicio', PID = null, more = 15;
 const F = {pry:'',pri:'',done:false,lby:'estado',bby:'estado'};
 try { Object.assign(F, JSON.parse(localStorage.getItem('piscolab-vista') || '{}')); } catch {}
 if (F.pri==='1') F.pri = '2';
@@ -191,12 +191,12 @@ const views = {
   const demo = [...S.values()].some(d => d.ex);
   if (!its.length && !ps.length && !all('idea').length) return `<div class="hi"><h2>Así funciona</h2><ol><li>Escribe arriba lo que quieres hacer hoy.</li><li>Cuando lo hagas, toca su círculo y se sirve en el vaso.</li><li>Cada 4 tareas hechas es una piscola. Pasa a tu barra y parte otra.</li></ol><div class="acts"><button class="btn sub" data-a="demo">Ver con ejemplos</button></div></div>`;
   const soon = open.filter(i => i.date && !isHoy(i) && dayDiff(i.date)<=7).sort((a,b) => a.date<b.date?-1:1).slice(0,5);
-  const pool = open.filter(i => !isHoy(i) && stOf(i)!=='algun').sort((a,b) => tp(b)-tp(a) || ((a.date||'9')<(b.date||'9')?-1:1));
-  const s = !hoy.length && pool.length ? pool[nth % pool.length] : null;
+  const pool = open.filter(i => !isHoy(i) && i.no!==t && stOf(i)!=='algun').sort((a,b) => tp(b)-tp(a) || ((a.date||'9')<(b.date||'9')?-1:1));
+  const s = !hoy.length && pool.length ? pool[0] : null;
   return `${demo?`<div class="empty" style="margin-bottom:24px"><b>Estás viendo contenido de ejemplo</b><button class="btn" data-a="undemo">Quitar ejemplos</button></div>`:''}
   <div class="home">
    <section><header><h2>Para hoy</h2></header>${hoy.length||hechas.length?`<ul>${[...hoy,...hechas].map(i => row(i)).join('')}</ul>`:empty('Nada para hoy, y está bien','Escribe algo arriba o toca la estrella de cualquier tarea para traerla a hoy.')}
-   ${s?`<div class="sug" style="margin-top:16px" data-id="${esc(s.id)}"><h3>¿Hacemos esta hoy?</h3><strong>${sy(s)}${esc(s.t)}</strong><div><button class="btn" data-a="focus">Hacer hoy</button>${pool.length>1?'<button class="btn txt" data-a="other">Otra</button>':''}</div></div>`:''}</section>
+   ${s?`<div class="sug" style="margin-top:16px" data-id="${esc(s.id)}"><h3>¿Hacemos esta hoy?</h3><strong>${sy(s)}${esc(s.t)}</strong><div><button class="btn" data-a="focus">Hacer hoy</button><button class="btn txt" data-a="hoyno">Hoy no</button></div></div>`:''}</section>
    <div class="sidecol">
    ${soon.length?`<section><header><h2>Con fecha cercana</h2></header><ul>${soon.map(i => row(i) + (dayDiff(i.date)<0?`<li data-id="${esc(i.id)}" class="undate"><button class="btn txt" data-a="nodate">Quitar la fecha</button></li>`:'')).join('')}</ul></section>`:''}
    ${ps.length?`<section><header><h2>Proyectos</h2><button class="btn txt" data-a="nav" data-h="proyectos">Ver todos</button></header><div class="mini">${ps.slice(0,3).map(pcard).join('')}</div></section>`:''}
@@ -424,7 +424,7 @@ const act = {
   setTimeout(() => tx([{id,patch:{st:'hecho',prev:d.st||null,doneAt:Date.now(),hoy:!!d.focus,focus:false}}],tp(d)===3?'¡Chorro de pisco al vaso!':'Bebida al vaso. Bien ahí.'),340); },
  focus: el => { const id = idOf(el), d = S.get(id); if (!d) return; const h = isHoy(d); tx([{id,patch:h?{focus:false,...(d.date&&dayDiff(d.date)===0?{date:null}:{})}:{focus:true,...(isDone(d)?{st:d.prev||blank().st,doneAt:null}:{})}}], h?'Ya no es para hoy':'Para hoy'); },
  nodate: el => tx([{id:idOf(el),patch:{date:null}}],'Fecha quitada'),
- other: () => { nth++; render(); }, more: () => { more += 30; render(); },
+ hoyno: el => tx([{id:idOf(el),patch:{no:dayOf(Date.now())}}],'Hoy no. Sigue en tus tareas.'), more: () => { more += 30; render(); },
  clear: () => { F.pry = F.pri = ''; saveF(); render(); },
  proj: el => go('p-'+el.dataset.id), newproj: () => openProj({tipo:'proyecto',t:'',n:'',estado:'activo'}),
  editproj: el => { const id = idOf(el); openProj(S.get(id),id); },
