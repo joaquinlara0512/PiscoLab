@@ -1,6 +1,6 @@
 # PiscoLab
 
-Organizador personal donde completar tareas prepara una piscola: lo importante es pisco, lo chill es bebida y las ideas son hielos. Con tablero, proyectos, objetivos, fechas opcionales y sin horarios.
+Organizador personal donde las tareas del día preparan piscolas: lo importante es pisco, lo chill es bebida y las ideas son hielos. Cada 4 tareas hechas es un vaso. Con lista, tablero, proyectos, símbolos y fechas opcionales.
 
 Es una web estática, sin dependencias ni compilación. Se publica tal cual con GitHub Pages.
 
