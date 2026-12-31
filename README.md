@@ -12,4 +12,4 @@ Es una web estática, sin dependencias ni compilación. Se publica tal cual con 
 
 ## Tus datos
 
-Se guardan solo en el navegador de cada dispositivo. No se suben a GitHub ni a ningún servidor, y no se sincronizan entre dispositivos. Desde «Copia de tus datos» puedes descargarlos y recuperarlos en otro sitio.
+Se guardan solo en el navegador de cada dispositivo. No se suben a GitHub ni a ningún servidor, y no se sincronizan entre dispositivos. Desde «Copia de seguridad», al final de Tareas, puedes descargarlos y recuperarlos en otro sitio.

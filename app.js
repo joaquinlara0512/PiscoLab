@@ -115,7 +115,7 @@ const prog = p => { const l = inProj(p), d = l.filter(isDone).length; return {n:
 
 /* ---------- estado de la vista ---------- */
 const VIEWS = {inicio:['Inicio','casa'],tareas:['Tareas','lista'],tablero:['Tablero','tablero'],proyectos:['Proyectos','carpeta'],ideas:['Ideas','foco']};
-let V = 'inicio', PID = null, nth = 0, more = 15;
+let PK = 2, V = 'inicio', PID = null, nth = 0, more = 15;
 const F = {pry:'',pri:'',done:false,lby:'estado',bby:'estado'};
 try { Object.assign(F, JSON.parse(localStorage.getItem('piscolab-vista') || '{}')); } catch {}
 if (F.pri==='1') F.pri = '2';
@@ -210,7 +210,8 @@ const views = {
   return `<div class="vh"><div><h1>Tareas</h1><p>Todo lo que tienes pendiente. Toca la estrella para hacerla hoy.</p></div></div>${bar('lby',true)}
   ${secs.map(x => `<section class="sec"><header><h2>${x.icon||''}<span>${esc(x.name)}<small>${x.l.length}</small></span></h2></header><ul>${x.l.map(i => row(i,F.lby==='proyecto'?{proj:1}:{})).join('')}</ul></section>`).join('')
    || empty(F.pry||F.pri?'Nada con estos filtros':'No hay tareas pendientes', F.pry||F.pri?'Prueba a quitar alguno.':'Apunta algo cuando te venga a la cabeza.', F.pry||F.pri?'<button class="btn sub" data-a="clear">Quitar filtros</button>':'<button class="btn" data-a="new">Nueva tarea</button>')}
-  ${done.length&&F.done?`<section class="sec"><header><h2><span>Hecho<small>${done.length}</small></span></h2></header><ul>${done.slice(0,more).map(i => row(i)).join('')}</ul>${done.length>more?'<button class="btn txt" data-a="more">Mostrar más</button>':''}</section>`:''}`;
+  ${done.length&&F.done?`<section class="sec"><header><h2><span>Hecho<small>${done.length}</small></span></h2></header><ul>${done.slice(0,more).map(i => row(i)).join('')}</ul>${done.length>more?'<button class="btn txt" data-a="more">Mostrar más</button>':''}</section>`:''}
+  <button class="link" data-a="datos">Copia de seguridad</button>`;
  },
  tablero() {
   const L = items().filter(pass), g = groups(F.bby), st = F.bby==='estado';
@@ -244,7 +245,7 @@ const SHADE = ['#f1f1ef','#e6e6e4','#ececea','#f5f5f3'];
 function idea(i) {
  const n = [...i.id].reduce((a,c) => a + c.charCodeAt(0),0) % 4;
  return `<article class="idea${i.pin?' pin':''}" style="--b:${SHADE[n]}" data-id="${esc(i.id)}"><h3>${sy(i)}${esc(i.t)}</h3>${i.n?`<p>${esc(i.n)}</p>`:''}
- <div class="acts"><button class="btn txt" data-a="open">Editar</button><button class="btn txt" data-a="totask">A tarea</button><button class="btn txt" data-a="toproj">A proyecto</button><button class="ic" data-a="pin" aria-pressed="${!!i.pin}" aria-label="${i.pin?'Desfijar':'Fijar arriba'}: ${esc(i.t)}">${ic('pin')}</button></div></article>`;
+ <div class="acts"><button class="btn txt" data-a="open">Editar</button><button class="btn txt" data-a="totask" data-p="2">Hacer bebida</button><button class="btn txt" data-a="totask" data-p="3">Hacer pisco</button><button class="btn txt" data-a="toproj">A proyecto</button><button class="ic" data-a="pin" aria-pressed="${!!i.pin}" aria-label="${i.pin?'Desfijar':'Fijar arriba'}: ${esc(i.t)}">${ic('pin')}</button></div></article>`;
 }
 function pdetail(p) {
  const g = prog(p), own = items().filter(i => i.proj===p.id), kids = projs().filter(x => x.goal===p.id);
@@ -254,7 +255,7 @@ function pdetail(p) {
   ${pbar(g)}${p.n?`<p>${esc(p.n)}</p>`:''}
   <span class="meta">${p.estado==='pausa'?'<span class="low">En pausa</span>':p.estado==='listo'?'<span class="imp">Completado</span>':''}${p.date?`<span>${ic('fecha')}${fdate(p.date)}</span>`:''}</span>
   <div class="acts" data-id="${esc(p.id)}"><button class="btn" data-a="editproj">Editar</button><button class="btn sub" data-a="pstate" data-e="${p.estado==='listo'?'activo':'listo'}">${p.estado==='listo'?'Reabrir':'Marcar completado'}</button>${p.estado==='listo'?'':`<button class="btn txt" data-a="pstate" data-e="${p.estado==='pausa'?'activo':'pausa'}">${p.estado==='pausa'?'Retomar':'Poner en pausa'}</button>`}</div></div></div>
- <section class="sec"><header><h2>Tareas</h2></header><form class="ideaform" data-p="${esc(p.id)}" id="ptf"><input id="ptt" placeholder="Añadir una tarea a ${esc(p.t)}" aria-label="Añadir tarea" autocomplete="off" maxlength="300"><button class="btn">Añadir</button></form>
+ <section class="sec"><header><h2>Tareas</h2></header><form class="ideaform pt" data-p="${esc(p.id)}" id="ptf"><input id="ptt" placeholder="Añadir una tarea a ${esc(p.t)}" aria-label="Añadir tarea" autocomplete="off" maxlength="300">${seg('pk',[[2,'Bebida'],[3,'Pisco']],PK)}<button class="btn">Añadir</button></form>
  ${op.length?`<ul>${op.map(i => row(i,{proj:1})).join('')}</ul>`:`<p class="hint" style="font-size:16px">${dn.length?'Todo lo de aquí está hecho.':'Empieza por un paso pequeño.'}</p>`}</section>
  ${kids.length?`<section class="sec"><header><h2>Proyectos conectados</h2></header><div class="projs">${kids.map(pcard).join('')}</div></section>`:''}
  ${dn.length?`<section class="sec"><header><h2><span>Hecho<small>${dn.length}</small></span></h2></header><ul>${dn.map(i => row(i,{proj:1})).join('')}</ul></section>`:''}`;
@@ -321,7 +322,7 @@ document.addEventListener('submit', e => {
  const take = i => { const v = $(i).value; $(i).value = ''; return v; };
  if (f.id==='cap') { const k = f.elements.ck.value; add(take('capt'),k==='idea'?{}:{focus:true,...(k==='pisco'?{pri:3}:{})},k==='idea'?'idea':'item'); }
  else if (f.id==='ideaform') add(take('ideat'),{},'idea');
- else if (f.id==='ptf') add(take('ptt'),{proj:f.dataset.p});
+ else if (f.id==='ptf') add(take('ptt'),{proj:f.dataset.p,pri:PK});
  else if (f.classList.contains('add')) { const g = groups(F.bby).find(x => x.key===f.dataset.k), i = f.querySelector('input'), v = i.value; i.value = ''; if (g) add(v,{...(F.pry&&F.pry!=='-'?{proj:F.pry}:{}),...(F.pri?{pri:+F.pri}:{}),...g.patch}); }
  else if (f.id==='ef') saveEd();
  else if (f.id==='pf') saveProj();
@@ -429,7 +430,7 @@ const act = {
  editproj: el => { const id = idOf(el); openProj(S.get(id),id); },
  pstate: el => tx([{id:idOf(el),patch:{estado:el.dataset.e}}],{listo:'¡Salud! Completado.',pausa:'En pausa. Aquí te espera.',activo:'Activo de nuevo'}[el.dataset.e]),
  pin: el => { const id = idOf(el); tx([{id,patch:{pin:!S.get(id).pin}}]); },
- totask: el => tx([{id:idOf(el),patch:{kind:'item',ice:true,st:blank().st,pri:2,o:Date.now()}}],'Ahora es una tarea'),
+ totask: el => tx([{id:idOf(el),patch:{kind:'item',ice:true,st:blank().st,pri:+el.dataset.p,o:Date.now()}}],el.dataset.p==='3'?'Ahora es un pisco pendiente':'Ahora es una bebida pendiente'),
  toproj: el => { const id = idOf(el), d = S.get(id); openProj({tipo:'proyecto',t:d.t,n:d.n,sym:symOf(d),estado:'activo',from:id}); },
  close: closeDlg,
  day: el => { $('e-d').value = el.dataset.d; },
@@ -451,7 +452,7 @@ const act = {
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || skipClick) return; act[el.dataset.a]?.(el); });
 document.addEventListener('change', e => { const el = e.target, c = el.dataset.c;
- if (el.name==='e-k') return kindUI();
+ if (el.name==='e-k') return kindUI(); if (el.name==='pk') { PK = +el.value; return; }
  if (c) { F[c] = el.type==='checkbox' ? el.checked : el.value; saveF(); render(); } });
 dlg.addEventListener('input', e => { if (e.target.id==='sym') paintSym(); });
 $('imp').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -518,8 +519,7 @@ function demo() {
 }
 
 /* ---------- arranque ---------- */
-$('newb').innerHTML = ic('mas')+'<span>Nueva</span>'; $('newb').setAttribute('aria-label','Nueva tarea o idea'); $('tagb').innerHTML = ic('baja');
-$('foot').innerHTML = `<button data-a="datos">${ic('baja')}Copia de tus datos</button>`;
+$('newb').innerHTML = ic('mas')+'<span>Nueva</span>'; $('newb').setAttribute('aria-label','Nueva tarea o idea');
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(true); });
 const hot = window.claude?.hot;

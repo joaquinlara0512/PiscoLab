@@ -48,17 +48,12 @@ input::placeholder,textarea::placeholder{color:#6b6b69;opacity:1}
 #side a{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:12px;color:#d0d0ce;text-decoration:none;font-weight:500;width:100%;text-align:left}
 #side a:hover{background:#2b2b2b;color:#fff}
 #side a[aria-current]{background:#fff;color:#111;font-weight:600}
-#side footer{margin-top:auto;display:grid}
-#side footer button{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 10px;border-radius:12px;color:#d0d0ce;text-align:left}
-#side footer button:hover{background:#2b2b2b;color:#fff}
 #app{margin-left:236px}
 #top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) max(clamp(16px,3vw,40px),env(safe-area-inset-right,0px)) 14px max(clamp(16px,3vw,40px),env(safe-area-inset-left,0px));background:#fff}
 #top .brand{display:none;margin-right:auto}#newb{margin-left:auto}
 body[data-v=inicio] #top{background:var(--bar)}
 body[data-v=inicio] #top .btn{background:#fff;color:var(--deep)}
 body[data-v=inicio] #top .btn:hover{background:var(--pale)}
-#tagb{display:none}
-body[data-v=inicio] #tagb{color:#fff}body[data-v=inicio] #tagb:hover{color:var(--deep)}
 #note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--deep);color:#fff;padding:10px clamp(16px,3vw,40px)}
 #note button{font-weight:600;text-decoration:underline;min-height:44px}
 main{padding:clamp(18px,2.4vw,32px) clamp(16px,3vw,40px) 64px;max-width:1360px}
@@ -184,6 +179,8 @@ body.drag{cursor:grabbing}body.drag .board{scroll-snap-type:none}
 .sidecol{display:grid;gap:30px;align-content:start}.sidecol header{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:6px}
 .hi ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:17px}
 
+.link{display:block;margin:28px 0 0;min-height:44px;color:var(--soft);font-size:15px;text-decoration:underline}
+.pt{flex-wrap:wrap;align-items:center}.pt input[id=ptt]{flex:1 1 260px;width:auto}.pt .btn{margin-left:auto}
 /* ideas */
 .wall{columns:3 260px;column-gap:16px}
 .idea{break-inside:avoid;background:var(--b);border-radius:18px;padding:18px 18px 8px;margin-bottom:16px;display:grid;gap:8px}
@@ -228,7 +225,7 @@ dialog form,.dl{display:flex;flex-direction:column;min-height:100%}
  #side a{flex-direction:column;gap:2px;font-size:13px;justify-content:center;padding:5px 0;min-height:54px;text-align:center}
  #app{margin-left:0;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
  #top .brand{display:flex;color:var(--deep);padding:0;font-size:0;gap:0}body[data-v=inicio] #top .brand{color:#fff}
- #tagb{display:grid}#newb{margin-left:0}#toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ #newb{margin-left:0}#toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:760px){.home{grid-template-columns:minmax(0,1fr)}.pour{grid-template:"g g" auto "c c" auto "m v" auto/minmax(0,1fr) minmax(110px,34%);column-gap:14px}#vaso{padding-top:26px}#hero>svg{opacity:.5}}
 @media(max-width:560px){
@@ -244,12 +241,10 @@ dialog form,.dl{display:flex;flex-direction:column;min-height:100%}
 <div id="side">
  <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 3h22l-3 28H9z" fill="#fff"/><path d="M8 11h18l-1 9H9z" fill="#6b2a17"/><path d="M9 20h16l-1 9H10z" fill="#f5c02b"/><rect x="11" y="8" width="7" height="7" rx="1.5" fill="#e9e9e7" transform="rotate(12 14 11)"/></svg>PiscoLab</div>
  <nav aria-label="Vistas" id="nav"></nav>
- <footer id="foot"></footer>
 </div>
 <div id="app">
  <header id="top">
   <div class="brand"><svg viewBox="0 0 34 34" role="img" aria-label="PiscoLab"><path d="M6 3h22l-3 28H9z" fill="#fff" stroke="#999" stroke-width=".8"/><path d="M8 11h18l-1 9H9z" fill="#6b2a17"/><path d="M9 20h16l-1 9H10z" fill="#f5c02b"/><rect x="11" y="8" width="7" height="7" rx="1.5" fill="#e9e9e7" transform="rotate(12 14 11)"/></svg></div>
-  <button class="ic" id="tagb" data-a="datos" aria-label="Tus datos"></button>
   <button class="btn" id="newb" data-a="new"></button>
  </header>
  <div id="note" role="status" hidden></div>
