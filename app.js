@@ -106,7 +106,7 @@ const SYMS = ['🏠','💼','📚','❤️','💪','🏃','🛒','🍳','💸','
 const OLD = {casa:'🏠',maletin:'💼',corazon:'❤️',libro:'📚',cartera:'💸',gente:'👨‍👩‍👧',avion:'✈️',hoja:'🌱',carro:'🛒',llave:'🔧',musica:'🎵',foco:'💡',meta:'🎯',tag:'⭐'};
 const symOf = i => i.sym ?? (S.get(i.cat)?.kind==='cat' ? OLD[S.get(i.cat).i] || '' : '');
 const sy = i => { const e = symOf(i); return e ? `<span class="sy">${esc(e)}</span>` : ''; };
-const isHoy = i => !isDone(i) && (!!i.focus || (!!i.date && dayDiff(i.date)===0));
+const isHoy = i => !isDone(i) && (!!i.focus || (!!i.date && dayDiff(i.date)===0 && i.no!==iso(new Date())));
 const dayOf = ts => iso(new Date(ts));
 const projOf = i => S.get(i.proj)?.kind==='proj' ? S.get(i.proj) : null;
 const isDone = i => i.st==='hecho';
@@ -159,14 +159,14 @@ function glass(p,b,h,fill,live) { const L = levels(p,b,h,fill), c = 'g'+(++gid),
 /* Cada 4 tareas hechas en un día es una piscola. El último vaso de hoy es el que está en Inicio; los demás van a la barra. */
 const CAP = 4;
 function glasses() {
- const by = {}, ideas = [...S.values()].filter(d => (d.kind==='idea'||d.ice) && d.at), out = [];
- for (const i of items()) if (isDone(i) && i.doneAt) (by[dayOf(i.doneAt)] ||= []).push(i);
+ const by = {}, ideas = [...S.values()].filter(d => (d.kind==='idea'||d.ice) && !d.sinhielo && d.at), out = [];
+ for (const i of items()) if (isDone(i) && i.doneAt && !i.fuera) (by[dayOf(i.doneAt)] ||= []).push(i);
  for (const day of Object.keys(by).sort()) { const l = by[day].sort((a,b) => a.doneAt-b.doneAt); let from = 0;
   for (let k = 0; k<l.length; k += CAP) { const g = l.slice(k,k+CAP), to = k+CAP<l.length ? g[g.length-1].doneAt : Infinity, p = g.filter(i => tp(i)===3).length;
    out.push({day,num:k/CAP+1,p,b:g.length-p,h:ideas.filter(d => dayOf(d.at)===day && d.at>from && d.at<=to).length}); from = to; } }
  return out; }
 function mix() { const t = dayOf(Date.now()), left = items().filter(isHoy).length, g = glasses().filter(x => x.day===t).pop();
- return {...(g || {num:1,p:0,b:0,h:[...S.values()].filter(d => (d.kind==='idea'||d.ice) && d.at && dayOf(d.at)===t).length}),left}; }
+ return {...(g || {num:1,p:0,b:0,h:[...S.values()].filter(d => (d.kind==='idea'||d.ice) && !d.sinhielo && d.at && dayOf(d.at)===t).length}),left}; }
 const kindOf = (p,b) => p/(p+b)>.7 ? 'cabezona' : p/(p+b)<.2 ? 'chill' : 'en su punto';
 const taste = ({p,b,left},full) => { const n = p+b;
  if (!n) return left ? 'El vaso se sirve a medida que haces lo de hoy.' : 'Vaso limpio. Anota algo para hoy.';
@@ -186,7 +186,7 @@ const empty = (t,s,b='') => `<div class="empty"><b>${t}</b>${s}${b?'<br>'+b:''}<
 const views = {
  inicio() {
   const its = items(), open = its.filter(i => !isDone(i)), hoy = open.filter(isHoy), t = dayOf(Date.now());
-  const hechas = its.filter(i => isDone(i) && i.doneAt && dayOf(i.doneAt)===t).sort((a,b) => b.doneAt-a.doneAt);
+  const hechas = its.filter(i => isDone(i) && i.doneAt && !i.fuera && dayOf(i.doneAt)===t).sort((a,b) => b.doneAt-a.doneAt);
   const ps = projs().filter(p => (p.estado||'activo')==='activo'), bar_ = glasses().reverse(); if (bar_[0]?.day===t) bar_.shift();
   const demo = [...S.values()].some(d => d.ex);
   if (!its.length && !ps.length && !all('idea').length) return `<div class="hi"><h2>Así funciona</h2><ol><li>Escribe arriba lo que quieres hacer hoy.</li><li>Cuando lo hagas, toca su círculo y se sirve en el vaso.</li><li>Cada 4 tareas hechas es una piscola. Pasa a tu barra y parte otra.</li></ol><div class="acts"><button class="btn sub" data-a="demo">Ver con ejemplos</button></div></div>`;
@@ -195,7 +195,7 @@ const views = {
   const s = !hoy.length && pool.length ? pool[0] : null;
   return `${demo?`<div class="empty" style="margin-bottom:24px"><b>Estás viendo contenido de ejemplo</b><button class="btn" data-a="undemo">Quitar ejemplos</button></div>`:''}
   <div class="home">
-   <section><header><h2>Para hoy</h2></header>${hoy.length||hechas.length?`<ul>${[...hoy,...hechas].map(i => row(i)).join('')}</ul>`:empty('Nada para hoy, y está bien','Escribe algo arriba o toca la estrella de cualquier tarea para traerla a hoy.')}
+   <section><header class="hh"><h2>Para hoy</h2>${hoy.length||hechas.length||mix().h?'<button class="btn txt" data-a="reinicio">Reiniciar día</button>':''}</header>${hoy.length||hechas.length?`<ul>${[...hoy,...hechas].map(i => row(i)).join('')}</ul>`:empty('Nada para hoy, y está bien','Escribe algo arriba o toca la estrella de cualquier tarea para traerla a hoy.')}
    ${s?`<div class="sug" style="margin-top:16px" data-id="${esc(s.id)}"><h3>¿Hacemos esta hoy?</h3><strong>${sy(s)}${esc(s.t)}</strong><div><button class="btn" data-a="focus">Hacer hoy</button><button class="btn txt" data-a="hoyno">Hoy no</button></div></div>`:''}</section>
    <div class="sidecol">
    ${soon.length?`<section><header><h2>Con fecha cercana</h2></header><ul>${soon.map(i => row(i) + (dayDiff(i.date)<0?`<li data-id="${esc(i.id)}" class="undate"><button class="btn txt" data-a="nodate">Quitar la fecha</button></li>`:'')).join('')}</ul></section>`:''}
@@ -421,9 +421,17 @@ const act = {
  done: el => { const id = idOf(el), d = S.get(id); if (!d) return;
   if (isDone(d)) return tx([{id,patch:{st:d.prev||blank().st,doneAt:null,focus:!!d.hoy}}],'De vuelta en tu lista');
   el.closest('[data-id]').classList.add('bye'); el.disabled = true;
-  setTimeout(() => tx([{id,patch:{st:'hecho',prev:d.st||null,doneAt:Date.now(),hoy:!!d.focus,focus:false}}],tp(d)===3?'¡Chorro de pisco al vaso!':'Bebida al vaso. Bien ahí.'),340); },
+  setTimeout(() => tx([{id,patch:{st:'hecho',prev:d.st||null,doneAt:Date.now(),fuera:false,hoy:!!d.focus,focus:false}}],tp(d)===3?'¡Chorro de pisco al vaso!':'Bebida al vaso. Bien ahí.'),340); },
  focus: el => { const id = idOf(el), d = S.get(id); if (!d) return; const h = isHoy(d); tx([{id,patch:h?{focus:false,...(d.date&&dayDiff(d.date)===0?{date:null}:{})}:{focus:true,...(isDone(d)?{st:d.prev||blank().st,doneAt:null}:{})}}], h?'Ya no es para hoy':'Para hoy'); },
  nodate: el => tx([{id:idOf(el),patch:{date:null}}],'Fecha quitada'),
+ /* Vacía Inicio sin borrar nada: lo hecho sigue hecho, lo pendiente vuelve a Tareas y las ideas quedan en Ideas */
+ reinicio: () => { const t = dayOf(Date.now()), ops = [];
+  for (const [id,d] of S) { const p = {};
+   if (d.kind==='item' && isHoy(d)) { p.focus = false; if (d.date && dayDiff(d.date)===0) p.no = t; }
+   if (d.kind==='item' && isDone(d) && d.doneAt && dayOf(d.doneAt)===t) p.fuera = true;
+   if ((d.kind==='idea'||d.ice) && d.at && dayOf(d.at)===t) p.sinhielo = true;
+   if (Object.keys(p).length) ops.push({id,patch:p}); }
+  if (ops.length) tx(ops,'Día reiniciado. Tus tareas siguen guardadas.'); },
  hoyno: el => tx([{id:idOf(el),patch:{no:dayOf(Date.now())}}],'Hoy no. Sigue en tus tareas.'), more: () => { more += 30; render(); },
  clear: () => { F.pry = F.pri = ''; saveF(); render(); },
  proj: el => go('p-'+el.dataset.id), newproj: () => openProj({tipo:'proyecto',t:'',n:'',estado:'activo'}),
@@ -469,7 +477,7 @@ document.addEventListener('keydown', e => {
 /* ---------- arrastrar tarjetas (ratón, lápiz y dedo) ---------- */
 let skipClick = false;
 function drop(id,g,o) { const d = S.get(id); if (!d) return render(); const p = {...g.patch}; if (o!=null) p.o = o;
- if (p.st==='hecho') { if (isDone(d)) delete p.st; else Object.assign(p,{prev:d.st||null,doneAt:Date.now(),hoy:!!d.focus,focus:false}); }
+ if (p.st==='hecho') { if (isDone(d)) delete p.st; else Object.assign(p,{prev:d.st||null,doneAt:Date.now(),fuera:false,hoy:!!d.focus,focus:false}); }
  const moved = Object.keys(g.patch).some(k => k!=='doneAt' && (d[k]??null)!==g.patch[k]); tx([{id,patch:p}], moved?`Movida a ${g.name}`:null); }
 document.addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (!c || e.button || e.target.closest('.ck')) return;
  D = {c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch',pid:e.pointerId}; if (D.touch) D.t = setTimeout(() => lift(),280); });
