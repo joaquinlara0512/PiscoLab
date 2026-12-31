@@ -195,7 +195,7 @@ const views = {
   const s = !hoy.length && pool.length ? pool[0] : null;
   return `${demo?`<div class="empty" style="margin-bottom:24px"><b>Estás viendo contenido de ejemplo</b><button class="btn" data-a="undemo">Quitar ejemplos</button></div>`:''}
   <div class="home">
-   <section><header class="hh"><h2>Para hoy</h2>${hoy.length||hechas.length||mix().h?'<button class="btn txt" data-a="reinicio">Reiniciar día</button>':''}</header>${hoy.length||hechas.length?`<ul>${[...hoy,...hechas].map(i => row(i)).join('')}</ul>`:empty('Nada para hoy, y está bien','Escribe algo arriba o toca la estrella de cualquier tarea para traerla a hoy.')}
+   <section><header class="hh"><h2>Para hoy</h2><button class="btn txt" data-a="reinicio">Reiniciar día</button></header>${hoy.length||hechas.length?`<ul>${[...hoy,...hechas].map(i => row(i)).join('')}</ul>`:empty('Nada para hoy, y está bien','Escribe algo arriba o toca la estrella de cualquier tarea para traerla a hoy.')}
    ${s?`<div class="sug" style="margin-top:16px" data-id="${esc(s.id)}"><h3>¿Hacemos esta hoy?</h3><strong>${sy(s)}${esc(s.t)}</strong><div><button class="btn" data-a="focus">Hacer hoy</button><button class="btn txt" data-a="hoyno">Hoy no</button></div></div>`:''}</section>
    <div class="sidecol">
    ${soon.length?`<section><header><h2>Con fecha cercana</h2></header><ul>${soon.map(i => row(i) + (dayDiff(i.date)<0?`<li data-id="${esc(i.id)}" class="undate"><button class="btn txt" data-a="nodate">Quitar la fecha</button></li>`:'')).join('')}</ul></section>`:''}
@@ -431,7 +431,7 @@ const act = {
    if (d.kind==='item' && isDone(d) && d.doneAt && dayOf(d.doneAt)===t) p.fuera = true;
    if ((d.kind==='idea'||d.ice) && d.at && dayOf(d.at)===t) p.sinhielo = true;
    if (Object.keys(p).length) ops.push({id,patch:p}); }
-  if (ops.length) tx(ops,'Día reiniciado. Tus tareas siguen guardadas.'); },
+  if (ops.length) tx(ops,'Día reiniciado. Tus tareas siguen guardadas.'); else toast('El día ya está limpio.'); },
  hoyno: el => tx([{id:idOf(el),patch:{no:dayOf(Date.now())}}],'Hoy no. Sigue en tus tareas.'), more: () => { more += 30; render(); },
  clear: () => { F.pry = F.pri = ''; saveF(); render(); },
  proj: el => go('p-'+el.dataset.id), newproj: () => openProj({tipo:'proyecto',t:'',n:'',estado:'activo'}),
@@ -541,6 +541,11 @@ hot?.snapshot?.(() => ({cap:$('capt').value,Q:[...fly,...Q],E:E&&(E.tipo==='item
 if (hot?.ready) hot.ready(d => boot(d||{})); else boot(hot?.data||{});
 if (LOCAL) {
  dl = {save: async ({filename,data}) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),60000); }};
+ /* Al volver a la app, si hay versión nueva y no estás escribiendo, se actualiza sola */
+ const ver = () => fetch('app.js',{method:'HEAD',cache:'no-store'}).then(r => r.ok ? r.headers.get('etag') || r.headers.get('last-modified') : null).catch(() => null);
+ let v0 = null; ver().then(v => v0 = v);
+ document.addEventListener('visibilitychange', async () => { if (document.hidden) return; const v = await ver(); if (!v) return; if (!v0) { v0 = v; return; }
+  if (v!==v0 && !E && ![...document.querySelectorAll('input[type=text],input:not([type]),textarea')].some(x => x.value.trim())) location.reload(); });
  if (location.protocol==='https:' || location.hostname==='localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
 }
 window.claude?.use?.('downloads')?.then?.(d => { dl = d; }, () => {});
